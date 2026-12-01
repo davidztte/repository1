@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mise à jour système requise</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; }
+        body {
+            margin: 0;
+            padding: 25px;
+            background-color: #005a9e;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            overflow: hidden;
+            transition: background-color 0.3s;
+        }
+        .smiley {
+            font-size: 70px;
+            margin-bottom: 15px;
+            align-self: flex-start;
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 500;
+            margin: 0 0 15px 0;
+            text-align: left;
+            width: 100%;
+            line-height: 1.4;
+        }
+        p {
+            font-size: 15px;
+            opacity: 0.9;
+            text-align: left;
+            width: 100%;
+            margin: 0 0 25px 0;
+        }
+        .progress-container {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: #ffffff;
+            transition: width 0.4s ease;
+        }
+        #statut {
+            font-size: 14px;
+            font-family: monospace;
+            text-align: left;
+            width: 100%;
+            min-height: 40px;
+            color: #e0f2fe;
+        }
+        #alerte-clic {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #ffeb3b;
+            font-weight: bold;
+            min-height: 20px;
+        }
+        #fin {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        #fin h2 { font-size: 28px; margin-bottom: 15px; }
+        #fin p { text-align: center; font-size: 18px; }
+        button {
+            margin-top: 20px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #111;
+            cursor: pointer;
+        }
+        .glitch {
+            animation: secousse 0.15s infinite;
+            background-color: #b91c1c !important;
+        }
+        @keyframes secousse {
+            0% { transform: translate(2px, 1px); }
+            50% { transform: translate(-2px, -1px); }
+            100% { transform: translate(1px, -2px); }
+        }
+    </style>
+</head>
+<body onclick="panique()">
+
+    <div id="ecran-bug">
+        <div class="smiley">:(</div>
+        <h1>Votre appareil a rencontré un problème et doit transférer vos données.</h1>
+        <p>Ne fermez pas cette page et n'éteignez pas votre téléphone.</p>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="barre"></div>
+        </div>
+
+        <div id="statut">Initialisation... 0%</div>
+        <div id="alerte-clic"></div>
+    </div>
+
+    <div id="fin">
+        <h2>😂 POISSON D'AVRIL EN AVANCE !</h2>
+        <p>Rassure-toi, ton téléphone va très bien et tes photos gênantes sont toujours en sécurité.</p>
+        <button onclick="location.reload()">Rejouer la blague</button>
+    </div>
+
+    <script>
+        let progression = 0;
+        let clics = 0;
+        let termine = false;
+
+        const messages = [
+            { seuil: 10, texte: "Analyse de l'historique de recherche... 12%" },
+            { seuil: 25, texte: "Extraction des photos de la galerie... 28%" },
+            { seuil: 45, texte: "Préparation de l'envoi sur le groupe WhatsApp... 49%" },
+            { seuil: 65, texte: "Compression des messages vocaux gênants... 68%" },
+            { seuil: 82, texte: "Envoi à tous les contacts en cours... 85%" },
+            { seuil: 95, texte: "Finalisation du transfert public... 99%" }
+        ];
+
+        const intervalle = setInterval(() => {
+            if (termine) return;
+
+            progression += Math.floor(Math.random() * 6) + 3;
+            if (progression > 100) progression = 100;
+
+            document.getElementById('barre').style.width = progression + '%';
+
+            const etape = messages.slice().reverse().find(m => progression >= m.seuil);
+            if (etape) {
+                document.getElementById('statut').innerText = etape.texte;
+            }
+
+            // Petit effet de secousse vers 80%
+            if (progression >= 80 && progression < 98) {
+                document.body.classList.add('glitch');
+            }
+
+            if (progression >= 100) {
+                clearInterval(intervalle);
+                setTimeout(revelerBlague, 900);
+            }
+        }, 650);
+
+        function panique() {
+            if (termine) return;
+            clics++;
+            const alerte = document.getElementById('alerte-clic');
+            if (clics === 1) {
+                alerte.innerText = "⚠️ Inutile d'appuyer sur l'écran, le transfert continue...";
+            } else if (clics === 3) {
+                alerte.innerText = "🚨 Plus tu cliques, plus ça va vite !";
+                progression = Math.min(progression + 15, 99);
+            } else if (clics >= 6) {
+                revelerBlague();
+            }
+        }
+
+        function revelerBlague() {
+            termine = true;
+            document.body.classList.remove('glitch');
+            document.body.style.backgroundColor = '#16a34a';
+            document.getElementById('ecran-bug').style.display = 'none';
+            document.getElementById('fin').style.display = 'flex';
+        }
+    </script>
+
+</body>
+</html>
